@@ -76,9 +76,9 @@ readout errors taken from the backend's reported calibration. It has **no crosst
 and no drift or coherent errors beyond the calibrated rates, so hardware is likely to do worse.
 
 Run: `data/step5_fake_kingston_noisy_20261115T110045Z.json`. Backend: fake_kingston (offline
-calibration snapshot from 2026-04-15). The saved IBM account could not log in, so live `ibm_kingston`
-calibration was not used; after re-saving the account, `scripts.step5_noisy` (default `ibm_kingston`)
-adds a live-calibration record alongside this one.
+calibration snapshot from 2026-04-15). A second run with live calibration of the hardware backend,
+`ibm_marrakesh`, is in `data/step5_ibm_marrakesh_noisy_20261115T114202Z.json`;
+`scripts.step5_noisy` defaults to `ibm_marrakesh`.
 
 | member | ideal (l2l1) | circuit | metric | value [95% CI] | acceptance [95% CI] | floor |
 |---|---|---|---|---|---|---|

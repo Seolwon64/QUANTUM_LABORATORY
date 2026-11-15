@@ -8,7 +8,7 @@
 | 3 | Unencoded \|00⟩, noise-free | done |
 | 4 | Circuit family | done |
 | 4b | Fault-injection test | done |
-| 5 | Noisy simulation | done (fake_kingston; live ibm_kingston pending account) |
+| 5 | Noisy simulation | done (fake_kingston snapshot; live ibm_marrakesh calibration) |
 | 6 | IBM hardware | scaffold: dry run + local rehearsal |
 | 7 | Write-up | todo |
 
@@ -18,6 +18,8 @@ Decided (step 4): bare circuits are compiled at optimization level 3 (the best u
 paper Sec. II); encoded circuits stay at level 1 so their fault-tolerant gate order is not resynthesised.
 Decided (step 5): placement by `stab422.hardware.best_embedding` (lowest reported 2q-gate + readout error
 among SWAP-free placements), not Qiskit's layout; `enc00_paper` alone is routed by Qiskit.
+Decided (step 6): hardware backend `ibm_marrakesh`, chosen over `ibm_kingston` because of its queue;
+`scripts.step5_noisy` defaults to it.
 
 ---
 

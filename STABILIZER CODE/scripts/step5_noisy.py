@@ -2,7 +2,7 @@
 
 Run from inside STABILIZER CODE/:
     ../.venv/Scripts/python.exe -m scripts.step5_noisy --dry-run      # placement and checks only
-    ../.venv/Scripts/python.exe -m scripts.step5_noisy                # ibm_kingston calibration, no QPU time
+    ../.venv/Scripts/python.exe -m scripts.step5_noisy                # ibm_marrakesh calibration, no QPU time
     ../.venv/Scripts/python.exe -m scripts.step5_noisy --backend fake_kingston   # offline snapshot
 Same path as step 6 (compile_and_check, qiskit-ibm-runtime SamplerV2, no error suppression),
 except that the sampler runs locally on AerSimulator.from_backend(backend). The noise model has
@@ -30,7 +30,7 @@ def _calibration_date(backend) -> str | None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--backend", default="ibm_kingston", help="calibration source; fake_* needs no account")
+    p.add_argument("--backend", default="ibm_marrakesh", help="calibration source; fake_* needs no account")
     p.add_argument("--shots", type=int, default=MIN_SHOTS, help=f"per circuit, at least {MIN_SHOTS}")
     p.add_argument("--seed", type=int, default=PLAN_SEED, help="transpiler seed (same as step 6)")
     p.add_argument("--sim-seed", type=int, default=PLAN_SEED, help="simulator seed")
