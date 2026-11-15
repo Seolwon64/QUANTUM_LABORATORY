@@ -1,0 +1,9 @@
+[project]
+name = "stab422"
+version = "0.1.0"
+description = "[[4,2,2]] error-detection experiment on IBM Quantum (after Gottesman, arXiv:1610.03507)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+testpaths = ["tests"]

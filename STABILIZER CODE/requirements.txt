@@ -1,0 +1,4 @@
+qiskit>=2.5,<3
+qiskit-aer>=0.18,<0.19
+qiskit-ibm-runtime>=0.52,<0.53
+pytest>=8

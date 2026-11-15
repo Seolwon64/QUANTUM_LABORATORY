@@ -1,0 +1,103 @@
+# Roadmap
+
+| Step | What | State |
+|---|---|---|
+| 0 | Environment on Windows | done |
+| 1 | Read the paper (Fig. 1–2) | done (user) |
+| 2 | Encoded logical \|00⟩, noise-free | done |
+| 3 | Unencoded \|00⟩, noise-free | done |
+| 4 | Circuit family | done |
+| 4b | Fault-injection test | done |
+| 5 | Noisy simulation | done (fake_kingston; live ibm_kingston pending account) |
+| 6 | IBM hardware | scaffold: dry run + local rehearsal |
+| 7 | Write-up | todo |
+
+Decided: on hardware the main encoded |00⟩ uses `encode_00_fork` (SWAP-free on heavy-hex);
+`encode_00_paper` routed with SWAPs is run alongside as the control.
+Decided (step 4): bare circuits are compiled at optimization level 3 (the best unencoded implementation,
+paper Sec. II); encoded circuits stay at level 1 so their fault-tolerant gate order is not resynthesised.
+Decided (step 5): placement by `stab422.hardware.best_embedding` (lowest reported 2q-gate + readout error
+among SWAP-free placements), not Qiskit's layout; `enc00_paper` alone is routed by Qiskit.
+
+---
+
+## Step 0 — environment
+Do
+- Install: `../.venv/Scripts/python.exe -m pip install -r requirements.txt` (approval prompt).
+  The `.venv` is shared with the repo's notebooks and has qiskit 2.5.2; `requirements.txt` accepts
+  qiskit 2.5–2.x, so pip should not need to change qiskit. If it wants to, stop and ask.
+- Run the tests, `scripts.step2_3_ideal`, and `scripts.step6_hardware --backend fake_kingston` (dry run).
+
+Done when
+- All tests pass on Windows.
+- `data/step2_3_ideal_aer_*.json` exists: ancilla always 0, encoded outcomes only `00000`/`01111`, bare only `00`.
+- The dry run shows `enc00_fork` with 5 → 5 two-qubit gates and `enc00_paper` with more than 5.
+
+## Step 4 — circuit family
+The paper's family (Sec. III): prepare |00⟩, |0+⟩ or the logical Bell state, apply logical Paulis,
+H on all four qubits, S on all four qubits, then measure both logical qubits.
+
+Facts (paper order; translate with the index convention):
+- |0+⟩_L = Bell pairs on (1,2) and (3,4). Logical Bell (|00⟩+|11⟩)/√2 = Bell pairs on (2,3) and (1,4).
+- X̄₁ = X on qubits 1,3; X̄₂ = X on 1,2; Z̄₁ = Z1Z2; Z̄₂ = Z1Z3.
+- H on all four = H⊗H, then logical SWAP. S on all four = logical CZ, then Z⊗Z.
+
+Suggested set (each needs an encoded circuit, a bare circuit, and a 2-qubit logical reference):
+1. |00⟩ → measure (exists)
+2. |0+⟩ → measure
+3. logical Bell → measure
+4. |00⟩ → H⊗4 → measure
+5. |0+⟩ → H⊗4 → measure (checks the logical SWAP)
+6. |00⟩ → X̄₁, X̄₂, X̄₁X̄₂ (three circuits) → measure
+7. logical Bell → S⊗4 → H⊗4 → measure (checks the CZ phase: ideal is 01/10, not 00/11)
+
+Done when
+- Ideal distributions come from `Statevector` of the 2-qubit logical circuit, never by hand.
+- For every encoded circuit, the exact decoded distribution (Statevector probabilities, no sampling)
+  equals the ideal one, and acceptance is 1.
+- `hardware_plan()` includes the new circuits and the fake_kingston dry run shows no SWAPs except `enc00_paper`.
+
+## Step 4b — fault-injection test (required before step 5)
+Fault model, one fault at a time:
+- X, Y or Z on each qubit right after preparation, and after each single-qubit gate;
+- each of the 15 non-identity two-qubit Paulis right after each CNOT;
+- a bit flip on each measurement outcome.
+
+For each fault compute the exact output distribution (Statevector; all circuits are Clifford).
+Pass: the shot is always rejected, or the post-selected decoded distribution equals the ideal one.
+
+Done when
+- Every encoded circuit passes for every fault.
+- Negative control: a cat state built by fan-out from paper qubit 1 (CX 1→2, 1→3, 1→4) with the
+  same 1–4 ancilla check FAILS with exactly 8 undetected faults under this model (checked independently
+  during design). A different count means the harness and the model disagree: find out why first.
+- The harness also runs on the hardware-compiled `enc00_fork` and `enc00_paper`, restricted to
+  their 5 active qubits. Record the result for both; the fork must pass.
+
+## Step 5 — noisy simulation
+- Noise: `AerSimulator.from_backend(backend)` used as the `mode` of qiskit-ibm-runtime `SamplerV2`
+  (local testing mode), the same code path as step 6. Prefer the real target backend object for
+  current calibration (no QPU time); `fake_kingston` when offline.
+- Compile with `stab422.hardware.transpile_for` so placement matches step 6.
+- At least 20,000 shots per circuit; save raw first. A separate analysis script computes P_u, P_e,
+  acceptance and bootstrap 95% CIs from `data/` only.
+
+Done when
+- A table for every circuit is produced from saved data, with CIs.
+- The README notes that this noise model omits crosstalk and leakage, so hardware is likely worse.
+
+## Step 6 — IBM hardware
+Scaffold: `scripts/step6_hardware.py` (dry run by default, `--confirm`, `--fetch`).
+- Dry run on the chosen backend → show the user → stop.
+- After the user approves: a small pilot (`--shots 2000 --confirm`), read `quantum_seconds` from the
+  result file, size the full run to the budget (Open Plan: 10 minutes per rolling 28 days), then the full run.
+- All comparisons in one job (encoded and bare together); order randomised; error suppression off;
+  calibration snapshot saved.
+
+Done when
+- A result file with `job_id` and `quantum_seconds` exists, and the step 5 analysis runs on it.
+
+## Step 7 — write-up
+- README results table per circuit: P_u, P_e, acceptance, CIs, backend, date, job id.
+- Failures are results: record them as they are.
+- The conclusion (whether P_e < P_u holds for every circuit, the paper's criterion) is written by the user.

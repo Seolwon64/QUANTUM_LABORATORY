@@ -1,0 +1,37 @@
+{
+  "saved_at_utc": "2026-11-15T09:49:04+00:00",
+  "versions": {
+    "qiskit": "2.5.2",
+    "qiskit-aer": "0.18.2",
+    "qiskit-ibm-runtime": "0.52.1"
+  },
+  "step": "2-3",
+  "sampler": "qiskit_aer.primitives.SamplerV2 (noise-free)",
+  "shots": 4000,
+  "seed": 20261115,
+  "results": [
+    {
+      "name": "enc00_paper",
+      "num_qubits": 5,
+      "counts": {
+        "01111": 1966,
+        "00000": 2034
+      }
+    },
+    {
+      "name": "enc00_fork",
+      "num_qubits": 5,
+      "counts": {
+        "00000": 2052,
+        "01111": 1948
+      }
+    },
+    {
+      "name": "bare00",
+      "num_qubits": 2,
+      "counts": {
+        "00": 4000
+      }
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "saved_at_utc": "2026-11-15T10:58:00+00:00",
+  "versions": {
+    "qiskit": "2.5.2",
+    "qiskit-aer": "0.18.2",
+    "qiskit-ibm-runtime": "0.52.1"
+  },
+  "step": "4b",
+  "fault_model": "one fault at a time: X/Y/Z on each qubit after preparation and after each 1q gate; each of the 15 non-identity 2q Paulis after each 2q gate; a bit flip on each measured bit. Harmless if every shot is rejected or the accepted shots decode exactly to the ideal.",
+  "backend": "fake_kingston",
+  "seed": 20261115,
+  "control_expected_undetected": 8,
+  "results": [
+    {
+      "circuit": "fanout_control",
+      "version": "design",
+      "faults": 98,
+      "undetected_faults": [
+        {
+          "where": "cx",
+          "step": 2,
+          "qubits": [
+            0,
+            2
+          ],
+          "pauli": "XI",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        },
+        {
+          "where": "cx",
+          "step": 2,
+          "qubits": [
+            0,
+            2
+          ],
+          "pauli": "XZ",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        },
+        {
+          "where": "cx",
+          "step": 2,
+          "qubits": [
+            0,
+            2
+          ],
+          "pauli": "YI",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        },
+        {
+          "where": "cx",
+          "step": 2,
+          "qubits": [
+            0,
+            2
+          ],
+          "pauli": "YZ",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        },
+        {
+          "where": "cx",
+          "step": 3,
+          "qubits": [
+            0,
+            3
+          ],
+          "pauli": "XX",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        },
+        {
+          "where": "cx",
+          "step": 3,
+          "qubits": [
+            0,
+            3
+          ],
+          "pauli": "XY",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        },
+        {
+          "where": "cx",
+          "step": 3,
+          "qubits": [
+            0,
+            3
+          ],
+          "pauli": "YX",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        },
+        {
+          "where": "cx",
+          "step": 3,
+          "qubits": [
+            0,
+            3
+          ],
+          "pauli": "YY",
+          "acceptance": 0.9999999999999998,
+          "tvd": 1.0
+        }
+      ]
+    },
+    {
+      "circuit": "enc00_fork",
+      "version": "design",
+      "faults": 98,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc0p",
+      "version": "design",
+      "faults": 52,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "encbell",
+      "version": "design",
+      "faults": 52,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_h",
+      "version": "design",
+      "faults": 110,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc0p_h",
+      "version": "design",
+      "faults": 64,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_x1",
+      "version": "design",
+      "faults": 104,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_x2",
+      "version": "design",
+      "faults": 104,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_x1_x2",
+      "version": "design",
+      "faults": 110,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "encbell_s_h",
+      "version": "design",
+      "faults": 76,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_paper",
+      "version": "design",
+      "faults": 98,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork",
+      "version": "fake_kingston",
+      "faults": 194,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_paper",
+      "version": "fake_kingston",
+      "faults": 377,
+      "undetected_faults": [
+        {
+          "where": "cz",
+          "step": 9,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "IX",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 9,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "XI",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 9,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "YY",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 9,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "ZZ",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "sx",
+          "step": 10,
+          "qubits": [
+            87
+          ],
+          "pauli": "X",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "sx",
+          "step": 11,
+          "qubits": [
+            88
+          ],
+          "pauli": "X",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 12,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "XX",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 12,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "XZ",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 12,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "ZX",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 12,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "ZZ",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 15,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "XX",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 15,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "XY",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 15,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "YX",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        },
+        {
+          "where": "cz",
+          "step": 15,
+          "qubits": [
+            87,
+            88
+          ],
+          "pauli": "YY",
+          "acceptance": 1.0000000000000018,
+          "tvd": 1.0
+        }
+      ]
+    },
+    {
+      "circuit": "enc0p",
+      "version": "fake_kingston",
+      "faults": 100,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "encbell",
+      "version": "fake_kingston",
+      "faults": 100,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_h",
+      "version": "fake_kingston",
+      "faults": 194,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc0p_h",
+      "version": "fake_kingston",
+      "faults": 100,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_x1",
+      "version": "fake_kingston",
+      "faults": 197,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_x2",
+      "version": "fake_kingston",
+      "faults": 200,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "enc00_fork_x1_x2",
+      "version": "fake_kingston",
+      "faults": 197,
+      "undetected_faults": []
+    },
+    {
+      "circuit": "encbell_s_h",
+      "version": "fake_kingston",
+      "faults": 106,
+      "undetected_faults": []
+    }
+  ]
+}
