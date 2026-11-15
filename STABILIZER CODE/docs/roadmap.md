@@ -10,7 +10,7 @@
 | 4b | Fault-injection test | done |
 | 5 | Noisy simulation | done (fake_kingston snapshot; live ibm_marrakesh calibration) |
 | 6 | IBM hardware | done |
-| 7 | Write-up | todo |
+| 7 | Write-up | done |
 
 Decided: on hardware the main encoded |00⟩ uses `encode_00_fork` (SWAP-free on heavy-hex);
 `encode_00_paper` routed with SWAPs is run alongside as the control.
