@@ -9,7 +9,7 @@
 | 4 | Circuit family | done |
 | 4b | Fault-injection test | done |
 | 5 | Noisy simulation | done (fake_kingston snapshot; live ibm_marrakesh calibration) |
-| 6 | IBM hardware | first full run recorded (qubit 55 problem); re-run in preparation |
+| 6 | IBM hardware | first full run excluded (qubit 55); second run in preparation |
 | 7 | Write-up | todo |
 
 Decided: on hardware the main encoded |00⟩ uses `encode_00_fork` (SWAP-free on heavy-hex);
@@ -30,12 +30,21 @@ the 19 circuits, in one job. Basis:
   finite-shot floor dominates. 75,000 shots lower it from 0.0029 to 0.0015 (50/50) and from 0.0050 to
   0.0026 (uniform 4-outcome); all comparisons keep equal shots.
 - The pilot's error rates were not inspected: the analysis ran on the pilot file only to check that it parses.
-Decided (step 6 re-run): readout pre-check before every hardware run (`stab422/readout_check.py`).
-- Every device qubit the compiled plan uses is prepared in |1> and read, 4,000 shots, one job per round.
-- A qubit whose measured 1->0 error is above 2% is excluded and the plan is placed again; qubits that
-  the new placement brings in are checked in the next round. At most 3 rounds; otherwise no run.
-- `--confirm` runs it automatically just before submitting; `--precheck` runs it alone.
-- Device qubit 55 of `ibm_marrakesh` is always excluded (`--exclude 55`), see the step 6 log.
+Decided (step 6 second run), replacing the per-placement pre-check, which did not converge (step 6 log):
+- Readout check before every hardware run (`stab422/readout_check.py`): in one job, every device qubit
+  prepared in |0> and, in a second circuit, in |1>, 10,000 shots each. A qubit is excluded if the lower
+  end of the 95% confidence interval of either error, P(1|0) or P(0|1), is above 2%.
+- Placement uses these measured readout errors instead of the reported calibration in the readout term
+  of its cost. `--confirm` runs the check just before submitting; `--precheck` runs it alone.
+- Device qubit 55 of `ibm_marrakesh` stays excluded (`--exclude 55`).
+- Readout monitor: the run's job also holds two circuits that prepare every qubit the plan uses in |0>
+  and in |1>, 10,000 shots each. They are analysed separately from the comparisons.
+- Shots: 25,000 per circuit, down from the 75,000 decided for the first run, because 201 QPU seconds
+  are left and 75,000 needs about 378 s. Decided before any result of the second run existed. The
+  75,000-shot repeat waits until after 2026-12-13, when the first run's QPU time leaves the 28-day window.
+Decided (step 6): the first full run (job `dbsqtchvvpic738m7g70`) is excluded entirely from the paper's
+criterion because of the qubit 55 readout defect. Its data stay in `data/`. Only the control comparison,
+`enc00_paper` against `bare00` (neither uses qubit 55), is reported, as a supplementary result.
 
 ---
 
