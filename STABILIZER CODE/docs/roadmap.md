@@ -9,7 +9,7 @@
 | 4 | Circuit family | done |
 | 4b | Fault-injection test | done |
 | 5 | Noisy simulation | done (fake_kingston snapshot; live ibm_marrakesh calibration) |
-| 6 | IBM hardware | first full run excluded (qubit 55); second run in preparation |
+| 6 | IBM hardware | done |
 | 7 | Write-up | todo |
 
 Decided: on hardware the main encoded |00⟩ uses `encode_00_fork` (SWAP-free on heavy-hex);
