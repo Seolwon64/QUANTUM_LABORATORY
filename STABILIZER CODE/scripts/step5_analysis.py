@@ -14,6 +14,7 @@ from pathlib import Path
 
 from stab422.analysis import N_BOOT, analyze
 from stab422.paths import DATA_DIR
+from stab422.readout_check import THRESHOLD, readout_from_record
 
 
 def _fmt_ci(x: float, ci: tuple[float, float]) -> str:
@@ -52,6 +53,15 @@ def main(argv: list[str] | None = None) -> int:
         acceptance = "-" if r.role == "bare" else _fmt_ci(r.acceptance, r.acceptance_ci)
         print(f"| {r.member} | {_fmt_dist(r.ideal)} | {r.circuit} | {metric} | {_fmt_ci(r.error, r.error_ci)} "
               f"| {acceptance} | {r.accepted} / {r.shots} | {r.floor:.4f} |")
+
+    monitor = readout_from_record(record, "readout_monitor")
+    if monitor is not None:
+        print(f"\nReadout monitor (same job, analysed separately from the comparisons): {len(monitor)} qubits, "
+              f"Wilson 95% CI; flagged if a CI lower bound is above {THRESHOLD:.0%}\n")
+        print("| qubit | P(1|0) [95% CI] | P(0|1) [95% CI] | flagged |")
+        print("|---|---|---|---|")
+        for q, r in monitor.items():
+            print(f"| {q} | {_fmt_ci(r.p01, r.p01_ci)} | {_fmt_ci(r.p10, r.p10_ci)} | {'yes' if r.fails() else '-'} |")
     return 0
 
 

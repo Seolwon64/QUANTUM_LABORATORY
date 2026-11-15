@@ -85,6 +85,21 @@ def test_routed_paper_circuit_also_avoids_excluded_qubits(heron):
     assert not used & set(active_qubits(rerouted.circuit))
 
 
+def test_measured_readout_replaces_the_reported_one(heron):
+    """Step 6: placement uses the readout check's numbers, not the calibration's."""
+    fork = with_measurement(encode_00_fork())
+    before = transpile_for(heron, fork).physical
+    reported = {}
+    for q in range(heron.num_qubits):
+        props = heron.target["measure"].get((q,))
+        reported[q] = props.error if props is not None and props.error is not None else 1.0
+    assert transpile_for(heron, fork, readout=reported).physical == before  # same numbers, same placement
+    disagreeing = {**reported, before[0]: 0.5}  # the check finds a qubit the calibration calls good
+    assert before[0] not in transpile_for(heron, fork, readout=disagreeing).physical
+    unmeasured = {q: e for q, e in reported.items() if q != before[1]}
+    assert before[1] not in active_qubits(transpile_for(heron, fork, readout=unmeasured).circuit)
+
+
 def test_identical_shapes_get_identical_qubits(heron):
     """Placement depends on the interaction pattern only, so every fork variant shares its qubits."""
     forks = [qc for qc in hardware_plan() if qc.name.startswith("enc00_fork")]

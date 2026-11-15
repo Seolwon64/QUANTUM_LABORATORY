@@ -52,8 +52,11 @@ def two_qubit_gate_count(qc: QuantumCircuit) -> int:
     )
 
 
-def _readout_errors(backend) -> list[float]:
-    """Reported measurement error per qubit; a missing value counts as 1 (never chosen)."""
+def _readout_errors(backend, readout: dict[int, float] | None = None) -> list[float]:
+    """Measurement error per qubit: the reported one, or `readout` (measured by the step 6
+    readout check) when given. A missing value counts as 1, so that qubit is never chosen."""
+    if readout is not None:
+        return [readout.get(q, 1.0) for q in range(backend.num_qubits)]
     measure = backend.target["measure"]
     errors = []
     for q in range(backend.num_qubits):
@@ -62,9 +65,15 @@ def _readout_errors(backend) -> list[float]:
     return errors
 
 
-def best_readout_qubits(backend, n: int, exclude: frozenset[int] = frozenset()) -> list[int]:
-    """The n qubits with the lowest reported measurement error, never an excluded one."""
-    errors = _readout_errors(backend)
+def _fingerprint(readout: dict[int, float] | None):
+    return None if readout is None else tuple(sorted(readout.items()))
+
+
+def best_readout_qubits(backend, n: int, exclude: frozenset[int] = frozenset(),
+                        readout: dict[int, float] | None = None) -> list[int]:
+    """The n qubits with the lowest measurement error (reported, or measured if `readout` is
+    given), never an excluded one."""
+    errors = _readout_errors(backend, readout)
     return [q for _, q in sorted((e, q) for q, e in enumerate(errors) if q not in exclude)[:n]]
 
 
@@ -90,20 +99,24 @@ def _coupler_errors(target, exclude: frozenset[int] = frozenset()) -> dict[froze
 _MASKED_TARGETS: dict[tuple, object] = {}
 
 
-def _masked_target(backend, exclude: frozenset[int]):
-    """A copy of the backend's target in which excluded qubits look broken (readout and
-    coupler error 1), so Qiskit's own layout and routing steer clear of them. Gates and
-    couplers are unchanged, so circuits compiled against it still run on the backend."""
-    key = (backend.name, tuple(sorted(exclude)))
+def _masked_target(backend, exclude: frozenset[int], readout: dict[int, float] | None = None):
+    """A copy of the backend's target for Qiskit's own layout and routing: measured readout
+    errors replace the reported ones (when given), and excluded qubits look broken (readout
+    and coupler error 1), so Qiskit steers clear of them. Gates and couplers are unchanged,
+    so circuits compiled against it still run on the backend."""
+    key = (backend.name, tuple(sorted(exclude)), _fingerprint(readout))
     if key not in _MASKED_TARGETS:
         target = copy.deepcopy(backend.target)
         two_q = _two_qubit_gate(target)
-        marked = [("measure", (q,)) for q in exclude]
-        marked += [(two_q, qargs) for qargs in target[two_q] if exclude.intersection(qargs)]
-        for name, qargs in marked:
+        measure_error = {q: 1.0 for q in exclude}
+        if readout is not None:
+            measure_error = {q: 1.0 if q in exclude else readout.get(q, 1.0) for q in range(backend.num_qubits)}
+        marked = [("measure", (q,), error) for q, error in measure_error.items()]
+        marked += [(two_q, qargs, 1.0) for qargs in target[two_q] if exclude.intersection(qargs)]
+        for name, qargs, error in marked:
             old = target[name].get(qargs)
             if old is not None:
-                target.update_instruction_properties(name, qargs, InstructionProperties(duration=old.duration, error=1.0))
+                target.update_instruction_properties(name, qargs, InstructionProperties(duration=old.duration, error=error))
         _MASKED_TARGETS[key] = target
     return _MASKED_TARGETS[key]
 
@@ -129,30 +142,34 @@ def _interaction_uses(qc: QuantumCircuit) -> dict[frozenset[int], int]:
 _EMBEDDINGS: dict[tuple, list[int] | None] = {}
 
 
-def best_embedding(backend, qc: QuantumCircuit, exclude: frozenset[int] = frozenset()) -> list[int] | None:
+def best_embedding(backend, qc: QuantumCircuit, exclude: frozenset[int] = frozenset(),
+                   readout: dict[int, float] | None = None) -> list[int] | None:
     """SWAP-free placement with the lowest estimated error, or None if there is none.
 
     Cost = sum over the circuit's two-qubit gates of the reported error of the coupler
-    each lands on, plus the reported readout error of every qubit used. Single-qubit
-    gate errors are about ten times smaller than either term and are left out. Every
-    SWAP-free embedding of the interaction graph is scored (rustworkx VF2); ties go to
-    the smallest qubit list. With no two-qubit gates the same cost picks the best-readout
-    qubits, which is what `transpile_for` uses for gate-free circuits. Excluded qubits
-    are never used. Cached per backend name, exclusions and interaction pattern.
+    each lands on, plus the readout error of every qubit used: the reported one, or the
+    one measured by the step 6 readout check when `readout` is given. Single-qubit gate
+    errors are about ten times smaller than either term and are left out. Every SWAP-free
+    embedding of the interaction graph is scored (rustworkx VF2); ties go to the smallest
+    qubit list. With no two-qubit gates the same cost picks the best-readout qubits,
+    which is what `transpile_for` uses for gate-free circuits. Excluded qubits are never
+    used. Cached per backend name, exclusions, readout values and interaction pattern.
     """
     uses = _interaction_uses(qc)
     n = qc.num_qubits
     if {q for edge in uses for q in edge} != set(range(n)):
         raise ValueError(f"{qc.name}: every qubit must take part in a two-qubit gate")
-    key = (backend.name, tuple(sorted(exclude)), n, tuple(sorted((tuple(sorted(e)), k) for e, k in uses.items())))
+    key = (backend.name, tuple(sorted(exclude)), _fingerprint(readout), n,
+           tuple(sorted((tuple(sorted(e)), k) for e, k in uses.items())))
     if key not in _EMBEDDINGS:
-        _EMBEDDINGS[key] = _search_embedding(backend, n, uses, exclude)
+        _EMBEDDINGS[key] = _search_embedding(backend, n, uses, exclude, readout)
     found = _EMBEDDINGS[key]
     return None if found is None else list(found)
 
 
-def _search_embedding(backend, n: int, uses: dict[frozenset[int], int], exclude: frozenset[int]) -> list[int] | None:
-    readout = _readout_errors(backend)
+def _search_embedding(backend, n: int, uses: dict[frozenset[int], int], exclude: frozenset[int],
+                      readout_override: dict[int, float] | None) -> list[int] | None:
+    readout = _readout_errors(backend, readout_override)
     coupler = _coupler_errors(backend.target, exclude)  # excluded qubits have no couplers left
     device = rx.PyGraph()
     device.add_nodes_from(range(backend.num_qubits))
@@ -179,10 +196,10 @@ def _cost(physical, gates, coupler, readout) -> float:
     )
 
 
-def placement_cost(backend, qc: QuantumCircuit, physical: list[int]) -> float:
+def placement_cost(backend, qc: QuantumCircuit, physical: list[int], readout: dict[int, float] | None = None) -> float:
     """The cost `best_embedding` minimises, for a given SWAP-free placement."""
     gates = [(*sorted(edge), k) for edge, k in _interaction_uses(qc).items()]
-    return _cost(physical, gates, _coupler_errors(backend.target), _readout_errors(backend))
+    return _cost(physical, gates, _coupler_errors(backend.target), _readout_errors(backend, readout))
 
 
 @dataclass
@@ -199,7 +216,8 @@ class Compiled:
         return self.compiled_2q > self.design_2q
 
 
-def transpile_for(backend, qc: QuantumCircuit, seed: int = 7, exclude: frozenset[int] = frozenset()) -> Compiled:
+def transpile_for(backend, qc: QuantumCircuit, seed: int = 7, exclude: frozenset[int] = frozenset(),
+                  readout: dict[int, float] | None = None) -> Compiled:
     """Place and compile one circuit.
 
     Placement is chosen here, not by Qiskit: `best_embedding` (lowest reported
@@ -216,17 +234,24 @@ def transpile_for(backend, qc: QuantumCircuit, seed: int = 7, exclude: frozenset
     implementation the compiler finds, because the paper compares the encoding against
     any approach that does not encode, not a poor one.
 
-    `exclude`: device qubits never to use (e.g. ones the step 6 readout pre-check failed).
+    `exclude`: device qubits never to use (e.g. ones the step 6 readout check failed).
     Raises if a compiled circuit still touches one.
+    `readout`: measured readout error per device qubit (step 6 readout check), used instead
+    of the reported calibration; qubits missing from it count as excluded.
     """
     exclude = frozenset(exclude)
+    if readout is not None:
+        exclude |= frozenset(range(backend.num_qubits)) - frozenset(readout)
     level = BARE_OPT_LEVEL if (qc.metadata or {}).get("role") == "bare" else ENCODED_OPT_LEVEL
     design = two_qubit_gate_count(qc)
     if design == 0:
-        layout = best_readout_qubits(backend, qc.num_qubits, exclude)
+        layout = best_readout_qubits(backend, qc.num_qubits, exclude, readout)
     else:
-        layout = best_embedding(backend, qc, exclude)
-    where = {"target": _masked_target(backend, exclude)} if exclude else {"backend": backend}
+        layout = best_embedding(backend, qc, exclude, readout)
+    if exclude or readout is not None:
+        where = {"target": _masked_target(backend, exclude, readout)}
+    else:
+        where = {"backend": backend}
     pm = generate_preset_pass_manager(optimization_level=level, initial_layout=layout, seed_transpiler=seed, **where)
     tqc = pm.run(qc)
     tqc.name = qc.name

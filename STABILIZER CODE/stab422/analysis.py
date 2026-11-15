@@ -23,6 +23,7 @@ from stab422.family import FAMILY_BY_ID, logical
 from stab422.metrics import ideal_distribution
 
 LOGICAL_KEYS = ("00", "01", "10", "11")  # Qiskit order "l2l1"
+READOUT_ROLES = ("readout_check", "readout_monitor")  # analysed by stab422.readout_check instead
 N_BOOT = 10_000
 SEED = 20261115
 
@@ -82,11 +83,14 @@ def shot_noise_floor(ideal: dict[str, float], shots: int, n_boot: int = N_BOOT, 
 
 
 def analyze(record: dict, n_boot: int = N_BOOT, seed: int = SEED) -> list[Row]:
-    """One row per circuit of the record, in record order."""
+    """One row per comparison circuit of the record, in record order. Readout check and
+    monitor circuits are not comparisons and are skipped (see `readout_from_record`)."""
     rng = np.random.default_rng(seed)
     rows = []
     for res in record["results"]:
         meta = res.get("metadata") or {}
+        if meta.get("role") in READOUT_ROLES:
+            continue
         if "member" not in meta:
             raise ValueError(f"{res['name']}: no family metadata (saved before step 4?)")
         ideal = ideal_distribution(logical(FAMILY_BY_ID[meta["member"]]))

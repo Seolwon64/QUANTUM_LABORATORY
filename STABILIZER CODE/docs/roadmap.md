@@ -38,7 +38,10 @@ Decided (step 6 second run), replacing the per-placement pre-check, which did no
   of its cost. `--confirm` runs the check just before submitting; `--precheck` runs it alone.
 - Device qubit 55 of `ibm_marrakesh` stays excluded (`--exclude 55`).
 - Readout monitor: the run's job also holds two circuits that prepare every qubit the plan uses in |0>
-  and in |1>, 10,000 shots each. They are analysed separately from the comparisons.
+  and in |1>. They are analysed separately from the comparisons. They run at the plan's 25,000 shots,
+  not the 10,000 first decided: qiskit-ibm-runtime 0.52's SamplerV2 refuses pubs with different shot
+  counts in one job, and keeping the monitor in the run's job matters more than its shot count
+  (about +30,000 shots, roughly +8 QPU seconds).
 - Shots: 25,000 per circuit, down from the 75,000 decided for the first run, because 201 QPU seconds
   are left and 75,000 needs about 378 s. Decided before any result of the second run existed. The
   75,000-shot repeat waits until after 2026-12-13, when the first run's QPU time leaves the 28-day window.
