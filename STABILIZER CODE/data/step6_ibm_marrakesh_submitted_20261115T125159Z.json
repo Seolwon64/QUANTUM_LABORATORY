@@ -1,0 +1,467 @@
+{
+  "saved_at_utc": "2026-11-15T12:51:59+00:00",
+  "versions": {
+    "qiskit": "2.5.2",
+    "qiskit-aer": "0.18.2",
+    "qiskit-ibm-runtime": "0.52.1"
+  },
+  "step": "6",
+  "backend": "ibm_marrakesh",
+  "simulated": false,
+  "shots": 2000,
+  "seed": 20261115,
+  "submission_order": [
+    13,
+    18,
+    10,
+    14,
+    6,
+    4,
+    8,
+    17,
+    1,
+    3,
+    7,
+    12,
+    11,
+    2,
+    16,
+    5,
+    15,
+    0,
+    9
+  ],
+  "error_suppression": {
+    "dynamical_decoupling": false,
+    "twirling_gates": false,
+    "twirling_measure": false
+  },
+  "placement": {
+    "enc00_fork": {
+      "physical": [
+        39,
+        53,
+        52,
+        55,
+        54
+      ],
+      "optimization_level": 1,
+      "design_2q": 5,
+      "compiled_2q": 5,
+      "undetected_faults": 0
+    },
+    "enc00_paper": {
+      "physical": [
+        150,
+        148,
+        146,
+        147,
+        149
+      ],
+      "optimization_level": 1,
+      "design_2q": 5,
+      "compiled_2q": 14,
+      "undetected_faults": 14
+    },
+    "bare00": {
+      "physical": [
+        14,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 0,
+      "compiled_2q": 0,
+      "undetected_faults": null
+    },
+    "enc0p": {
+      "physical": [
+        5,
+        6,
+        54,
+        55
+      ],
+      "optimization_level": 1,
+      "design_2q": 2,
+      "compiled_2q": 2,
+      "undetected_faults": 0
+    },
+    "bare0p": {
+      "physical": [
+        14,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 0,
+      "compiled_2q": 0,
+      "undetected_faults": null
+    },
+    "encbell": {
+      "physical": [
+        5,
+        54,
+        55,
+        6
+      ],
+      "optimization_level": 1,
+      "design_2q": 2,
+      "compiled_2q": 2,
+      "undetected_faults": 0
+    },
+    "barebell": {
+      "physical": [
+        54,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 1,
+      "compiled_2q": 1,
+      "undetected_faults": null
+    },
+    "enc00_fork_h": {
+      "physical": [
+        39,
+        53,
+        52,
+        55,
+        54
+      ],
+      "optimization_level": 1,
+      "design_2q": 5,
+      "compiled_2q": 5,
+      "undetected_faults": 0
+    },
+    "bare00_h": {
+      "physical": [
+        14,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 0,
+      "compiled_2q": 0,
+      "undetected_faults": null
+    },
+    "enc0p_h": {
+      "physical": [
+        5,
+        6,
+        54,
+        55
+      ],
+      "optimization_level": 1,
+      "design_2q": 2,
+      "compiled_2q": 2,
+      "undetected_faults": 0
+    },
+    "bare0p_h": {
+      "physical": [
+        14,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 0,
+      "compiled_2q": 0,
+      "undetected_faults": null
+    },
+    "enc00_fork_x1": {
+      "physical": [
+        39,
+        53,
+        52,
+        55,
+        54
+      ],
+      "optimization_level": 1,
+      "design_2q": 5,
+      "compiled_2q": 5,
+      "undetected_faults": 0
+    },
+    "bare00_x1": {
+      "physical": [
+        14,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 0,
+      "compiled_2q": 0,
+      "undetected_faults": null
+    },
+    "enc00_fork_x2": {
+      "physical": [
+        39,
+        53,
+        52,
+        55,
+        54
+      ],
+      "optimization_level": 1,
+      "design_2q": 5,
+      "compiled_2q": 5,
+      "undetected_faults": 0
+    },
+    "bare00_x2": {
+      "physical": [
+        14,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 0,
+      "compiled_2q": 0,
+      "undetected_faults": null
+    },
+    "enc00_fork_x1_x2": {
+      "physical": [
+        39,
+        53,
+        52,
+        55,
+        54
+      ],
+      "optimization_level": 1,
+      "design_2q": 5,
+      "compiled_2q": 5,
+      "undetected_faults": 0
+    },
+    "bare00_x1_x2": {
+      "physical": [
+        14,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 0,
+      "compiled_2q": 0,
+      "undetected_faults": null
+    },
+    "encbell_s_h": {
+      "physical": [
+        5,
+        54,
+        55,
+        6
+      ],
+      "optimization_level": 1,
+      "design_2q": 2,
+      "compiled_2q": 2,
+      "undetected_faults": 0
+    },
+    "barebell_s_h": {
+      "physical": [
+        54,
+        55
+      ],
+      "optimization_level": 3,
+      "design_2q": 2,
+      "compiled_2q": 1,
+      "undetected_faults": null
+    }
+  },
+  "calibration": {
+    "enc00_fork": {
+      "readout_error": {
+        "39": 0.01318359375,
+        "53": 0.01611328125,
+        "52": 0.00830078125,
+        "55": 0.00146484375,
+        "54": 0.00390625
+      },
+      "two_qubit_error": {
+        "cz(39,53)": 0.0018659999289273865,
+        "cz(53,54)": 0.0012548343538889006,
+        "cz(53,52)": 0.0016838826757954728,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "enc00_paper": {
+      "readout_error": {
+        "150": 0.02392578125,
+        "148": 0.00634765625,
+        "146": 0.005859375,
+        "147": 0.01611328125,
+        "149": 0.009765625
+      },
+      "two_qubit_error": {
+        "cz(148,147)": 0.0012743142670437746,
+        "cz(147,146)": 0.0016072909840246785,
+        "cz(149,148)": 0.0012729796290104345,
+        "cz(147,148)": 0.0012743142670437746,
+        "cz(149,150)": 0.0010630555120081098,
+        "cz(150,149)": 0.0010630555120081098
+      }
+    },
+    "bare00": {
+      "readout_error": {
+        "14": 0.00146484375,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {}
+    },
+    "enc0p": {
+      "readout_error": {
+        "5": 0.005859375,
+        "6": 0.00341796875,
+        "54": 0.00390625,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {
+        "cz(5,6)": 0.002024477005801245,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "bare0p": {
+      "readout_error": {
+        "14": 0.00146484375,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {}
+    },
+    "encbell": {
+      "readout_error": {
+        "5": 0.005859375,
+        "54": 0.00390625,
+        "55": 0.00146484375,
+        "6": 0.00341796875
+      },
+      "two_qubit_error": {
+        "cz(5,6)": 0.002024477005801245,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "barebell": {
+      "readout_error": {
+        "54": 0.00390625,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "enc00_fork_h": {
+      "readout_error": {
+        "39": 0.01318359375,
+        "53": 0.01611328125,
+        "52": 0.00830078125,
+        "55": 0.00146484375,
+        "54": 0.00390625
+      },
+      "two_qubit_error": {
+        "cz(39,53)": 0.0018659999289273865,
+        "cz(53,54)": 0.0012548343538889006,
+        "cz(53,52)": 0.0016838826757954728,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "bare00_h": {
+      "readout_error": {
+        "14": 0.00146484375,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {}
+    },
+    "enc0p_h": {
+      "readout_error": {
+        "5": 0.005859375,
+        "6": 0.00341796875,
+        "54": 0.00390625,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {
+        "cz(5,6)": 0.002024477005801245,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "bare0p_h": {
+      "readout_error": {
+        "14": 0.00146484375,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {}
+    },
+    "enc00_fork_x1": {
+      "readout_error": {
+        "39": 0.01318359375,
+        "53": 0.01611328125,
+        "52": 0.00830078125,
+        "55": 0.00146484375,
+        "54": 0.00390625
+      },
+      "two_qubit_error": {
+        "cz(39,53)": 0.0018659999289273865,
+        "cz(53,54)": 0.0012548343538889006,
+        "cz(53,52)": 0.0016838826757954728,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "bare00_x1": {
+      "readout_error": {
+        "14": 0.00146484375,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {}
+    },
+    "enc00_fork_x2": {
+      "readout_error": {
+        "39": 0.01318359375,
+        "53": 0.01611328125,
+        "52": 0.00830078125,
+        "55": 0.00146484375,
+        "54": 0.00390625
+      },
+      "two_qubit_error": {
+        "cz(39,53)": 0.0018659999289273865,
+        "cz(53,54)": 0.0012548343538889006,
+        "cz(53,52)": 0.0016838826757954728,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "bare00_x2": {
+      "readout_error": {
+        "14": 0.00146484375,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {}
+    },
+    "enc00_fork_x1_x2": {
+      "readout_error": {
+        "39": 0.01318359375,
+        "53": 0.01611328125,
+        "52": 0.00830078125,
+        "55": 0.00146484375,
+        "54": 0.00390625
+      },
+      "two_qubit_error": {
+        "cz(39,53)": 0.0018659999289273865,
+        "cz(53,54)": 0.0012548343538889006,
+        "cz(53,52)": 0.0016838826757954728,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "bare00_x1_x2": {
+      "readout_error": {
+        "14": 0.00146484375,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {}
+    },
+    "encbell_s_h": {
+      "readout_error": {
+        "5": 0.005859375,
+        "54": 0.00390625,
+        "55": 0.00146484375,
+        "6": 0.00341796875
+      },
+      "two_qubit_error": {
+        "cz(5,6)": 0.002024477005801245,
+        "cz(54,55)": 0.0016515619858741282
+      }
+    },
+    "barebell_s_h": {
+      "readout_error": {
+        "54": 0.00390625,
+        "55": 0.00146484375
+      },
+      "two_qubit_error": {
+        "cz(54,55)": 0.0016515619858741282
+      }
+    }
+  },
+  "job_id": "dbsqlrpabdes73frgf6g"
+}

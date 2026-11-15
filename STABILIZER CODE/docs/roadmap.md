@@ -20,6 +20,16 @@ Decided (step 5): placement by `stab422.hardware.best_embedding` (lowest reporte
 among SWAP-free placements), not Qiskit's layout; `enc00_paper` alone is routed by Qiskit.
 Decided (step 6): hardware backend `ibm_marrakesh`, chosen over `ibm_kingston` because of its queue;
 `scripts.step5_noisy` defaults to it.
+Decided (step 6, before any hardware error rate was looked at): full run with 75,000 shots for each of
+the 19 circuits, in one job. Basis:
+- Pilot job `dbsqlrpabdes73frgf6g` (19 x 2,000 shots): 12 QPU seconds, i.e. 316 us per shot including
+  job overhead, so about 450 s of the 588 s left, inside a 20 % margin. The complete pilot record is
+  `data/step6_ibm_marrakesh_result_20261115T130523Z.json` (re-fetched; the first result file lacks
+  `quantum_seconds` because of a since-fixed bug).
+- Step 5 simulation: every comparison whose intervals overlapped had a random ideal output, where the
+  finite-shot floor dominates. 75,000 shots lower it from 0.0029 to 0.0015 (50/50) and from 0.0050 to
+  0.0026 (uniform 4-outcome); all comparisons keep equal shots.
+- The pilot's error rates were not inspected: the analysis ran on the pilot file only to check that it parses.
 
 ---
 

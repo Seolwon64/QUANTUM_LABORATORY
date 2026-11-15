@@ -77,8 +77,8 @@ def _fetch(submitted_path: Path) -> int:
     result = job.result()  # blocks until done
     circuits = hardware_plan()
     counts = _counts_in_plan_order(result, rec["submission_order"])
-    meta = {k: rec[k] for k in ("step", "backend", "simulated", "shots", "job_id", "placement", "calibration")}
-    meta["quantum_seconds"] = job.metrics().get("usage", {}).get("quantum_seconds")
+    meta = {k: v for k, v in rec.items() if k not in ("saved_at_utc", "versions")}  # save_record adds fresh ones
+    meta["quantum_seconds"] = job.usage()  # QPU seconds charged (metrics: usage.qpu_charge_time_seconds)
     path = save_raw(f"step6_{rec['backend']}_result", circuits, counts, meta)
     print(f"raw results saved to {path}")
     return 0
@@ -141,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     result = job.result()
     counts = _counts_in_plan_order(result, order)
     if not simulated:
-        meta["quantum_seconds"] = job.metrics().get("usage", {}).get("quantum_seconds")
+        meta["quantum_seconds"] = job.usage()  # QPU seconds charged (metrics: usage.qpu_charge_time_seconds)
     path = save_raw(f"step6_{backend.name}_result", plan, counts, meta)
     print(f"raw results saved to {path}")
     return 0
