@@ -1,10 +1,11 @@
 """Backend loading, placement and calibration helpers shared by steps 5 and 6."""
 
+import copy
 from dataclasses import dataclass
 
 import rustworkx as rx
 from qiskit import QuantumCircuit
-from qiskit.transpiler import generate_preset_pass_manager
+from qiskit.transpiler import InstructionProperties, generate_preset_pass_manager
 
 from stab422.circuits import encode_00_paper, with_measurement
 from stab422.family import FAMILY, bare, encoded
@@ -61,24 +62,58 @@ def _readout_errors(backend) -> list[float]:
     return errors
 
 
-def best_readout_qubits(backend, n: int) -> list[int]:
-    """The n qubits with the lowest reported measurement error."""
+def best_readout_qubits(backend, n: int, exclude: frozenset[int] = frozenset()) -> list[int]:
+    """The n qubits with the lowest reported measurement error, never an excluded one."""
     errors = _readout_errors(backend)
-    return [q for _, q in sorted((e, q) for q, e in enumerate(errors))[:n]]
+    return [q for _, q in sorted((e, q) for q, e in enumerate(errors) if q not in exclude)[:n]]
 
 
-def _coupler_errors(target) -> dict[frozenset[int], float]:
-    """Reported error of the native two-qubit gate on each coupler (best direction).
-    Couplers without a reported error are left out, so nothing is placed on them."""
+def _two_qubit_gate(target) -> str:
     name = next((g for g in ("cz", "ecr", "cx") if g in target.operation_names), None)
     if name is None:
         raise ValueError(f"no cz/ecr/cx in the target: {sorted(target.operation_names)}")
+    return name
+
+
+def _coupler_errors(target, exclude: frozenset[int] = frozenset()) -> dict[frozenset[int], float]:
+    """Reported error of the native two-qubit gate on each coupler (best direction).
+    Couplers without a reported error, or touching an excluded qubit, are left out, so
+    nothing is placed on them."""
     errors: dict[frozenset[int], float] = {}
-    for qargs, props in target[name].items():
-        if props is not None and props.error is not None:
+    for qargs, props in target[_two_qubit_gate(target)].items():
+        if props is not None and props.error is not None and not exclude.intersection(qargs):
             edge = frozenset(qargs)
             errors[edge] = min(props.error, errors.get(edge, 1.0))
     return errors
+
+
+_MASKED_TARGETS: dict[tuple, object] = {}
+
+
+def _masked_target(backend, exclude: frozenset[int]):
+    """A copy of the backend's target in which excluded qubits look broken (readout and
+    coupler error 1), so Qiskit's own layout and routing steer clear of them. Gates and
+    couplers are unchanged, so circuits compiled against it still run on the backend."""
+    key = (backend.name, tuple(sorted(exclude)))
+    if key not in _MASKED_TARGETS:
+        target = copy.deepcopy(backend.target)
+        two_q = _two_qubit_gate(target)
+        marked = [("measure", (q,)) for q in exclude]
+        marked += [(two_q, qargs) for qargs in target[two_q] if exclude.intersection(qargs)]
+        for name, qargs in marked:
+            old = target[name].get(qargs)
+            if old is not None:
+                target.update_instruction_properties(name, qargs, InstructionProperties(duration=old.duration, error=1.0))
+        _MASKED_TARGETS[key] = target
+    return _MASKED_TARGETS[key]
+
+
+def active_qubits(tqc: QuantumCircuit) -> list[int]:
+    """Device qubits a compiled circuit actually uses (barriers and delays do not count)."""
+    return sorted(
+        {tqc.find_bit(q).index for inst in tqc.data if inst.operation.name not in ("barrier", "delay")
+         for q in inst.qubits}
+    )
 
 
 def _interaction_uses(qc: QuantumCircuit) -> dict[frozenset[int], int]:
@@ -94,7 +129,7 @@ def _interaction_uses(qc: QuantumCircuit) -> dict[frozenset[int], int]:
 _EMBEDDINGS: dict[tuple, list[int] | None] = {}
 
 
-def best_embedding(backend, qc: QuantumCircuit) -> list[int] | None:
+def best_embedding(backend, qc: QuantumCircuit, exclude: frozenset[int] = frozenset()) -> list[int] | None:
     """SWAP-free placement with the lowest estimated error, or None if there is none.
 
     Cost = sum over the circuit's two-qubit gates of the reported error of the coupler
@@ -102,23 +137,23 @@ def best_embedding(backend, qc: QuantumCircuit) -> list[int] | None:
     gate errors are about ten times smaller than either term and are left out. Every
     SWAP-free embedding of the interaction graph is scored (rustworkx VF2); ties go to
     the smallest qubit list. With no two-qubit gates the same cost picks the best-readout
-    qubits, which is what `transpile_for` uses for gate-free circuits.
-    Cached per backend name and interaction pattern.
+    qubits, which is what `transpile_for` uses for gate-free circuits. Excluded qubits
+    are never used. Cached per backend name, exclusions and interaction pattern.
     """
     uses = _interaction_uses(qc)
     n = qc.num_qubits
     if {q for edge in uses for q in edge} != set(range(n)):
         raise ValueError(f"{qc.name}: every qubit must take part in a two-qubit gate")
-    key = (backend.name, n, tuple(sorted((tuple(sorted(e)), k) for e, k in uses.items())))
+    key = (backend.name, tuple(sorted(exclude)), n, tuple(sorted((tuple(sorted(e)), k) for e, k in uses.items())))
     if key not in _EMBEDDINGS:
-        _EMBEDDINGS[key] = _search_embedding(backend, n, uses)
+        _EMBEDDINGS[key] = _search_embedding(backend, n, uses, exclude)
     found = _EMBEDDINGS[key]
     return None if found is None else list(found)
 
 
-def _search_embedding(backend, n: int, uses: dict[frozenset[int], int]) -> list[int] | None:
+def _search_embedding(backend, n: int, uses: dict[frozenset[int], int], exclude: frozenset[int]) -> list[int] | None:
     readout = _readout_errors(backend)
-    coupler = _coupler_errors(backend.target)
+    coupler = _coupler_errors(backend.target, exclude)  # excluded qubits have no couplers left
     device = rx.PyGraph()
     device.add_nodes_from(range(backend.num_qubits))
     device.add_edges_from_no_data([tuple(edge) for edge in coupler])
@@ -164,7 +199,7 @@ class Compiled:
         return self.compiled_2q > self.design_2q
 
 
-def transpile_for(backend, qc: QuantumCircuit, seed: int = 7) -> Compiled:
+def transpile_for(backend, qc: QuantumCircuit, seed: int = 7, exclude: frozenset[int] = frozenset()) -> Compiled:
     """Place and compile one circuit.
 
     Placement is chosen here, not by Qiskit: `best_embedding` (lowest reported
@@ -180,15 +215,24 @@ def transpile_for(backend, qc: QuantumCircuit, seed: int = 7) -> Compiled:
     Bare circuits (metadata role "bare", see `stab422.family.bare`): level 3, the best
     implementation the compiler finds, because the paper compares the encoding against
     any approach that does not encode, not a poor one.
+
+    `exclude`: device qubits never to use (e.g. ones the step 6 readout pre-check failed).
+    Raises if a compiled circuit still touches one.
     """
+    exclude = frozenset(exclude)
     level = BARE_OPT_LEVEL if (qc.metadata or {}).get("role") == "bare" else ENCODED_OPT_LEVEL
     design = two_qubit_gate_count(qc)
-    layout = best_readout_qubits(backend, qc.num_qubits) if design == 0 else best_embedding(backend, qc)
-    pm = generate_preset_pass_manager(
-        optimization_level=level, backend=backend, initial_layout=layout, seed_transpiler=seed
-    )
+    if design == 0:
+        layout = best_readout_qubits(backend, qc.num_qubits, exclude)
+    else:
+        layout = best_embedding(backend, qc, exclude)
+    where = {"target": _masked_target(backend, exclude)} if exclude else {"backend": backend}
+    pm = generate_preset_pass_manager(optimization_level=level, initial_layout=layout, seed_transpiler=seed, **where)
     tqc = pm.run(qc)
     tqc.name = qc.name
+    used = exclude.intersection(active_qubits(tqc))
+    if used:
+        raise ValueError(f"{qc.name}: compiled onto excluded qubit(s) {sorted(used)}")
     physical = list(tqc.layout.final_index_layout()[: qc.num_qubits])
     return Compiled(qc.name, tqc, physical, design, two_qubit_gate_count(tqc), level)
 

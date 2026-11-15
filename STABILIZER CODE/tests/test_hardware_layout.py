@@ -5,6 +5,7 @@ from qiskit.transpiler import generate_preset_pass_manager
 
 from stab422.circuits import bare_00, encode_00_fork, encode_00_paper, encode_0p, interaction_edges, with_measurement
 from stab422.hardware import (
+    active_qubits,
     best_embedding,
     best_readout_qubits,
     hardware_plan,
@@ -62,6 +63,26 @@ def test_chooser_is_never_worse_than_qiskits_own_layout(heron):
         if two_qubit_gate_count(tqc) == two_qubit_gate_count(qc):
             theirs = list(tqc.layout.final_index_layout()[: qc.num_qubits])
             assert placement_cost(heron, qc, ours) <= placement_cost(heron, qc, theirs) + 1e-12, qc.name
+
+
+def test_excluded_qubits_are_never_used(heron):
+    fork = with_measurement(encode_00_fork())
+    centre = transpile_for(heron, fork).physical[1]
+    moved = transpile_for(heron, fork, exclude=frozenset({centre}))
+    assert centre not in active_qubits(moved.circuit)
+    assert moved.design_2q == moved.compiled_2q == 5  # still SWAP-free
+
+    best = best_readout_qubits(heron, 1)[0]
+    bare = transpile_for(heron, with_measurement(bare_00()), exclude=frozenset({best}))
+    assert best not in bare.physical
+
+
+def test_routed_paper_circuit_also_avoids_excluded_qubits(heron):
+    """enc00_paper is placed and routed by Qiskit; the masked target steers it away."""
+    paper = with_measurement(encode_00_paper())
+    used = set(active_qubits(transpile_for(heron, paper).circuit))
+    rerouted = transpile_for(heron, paper, exclude=frozenset(used))
+    assert not used & set(active_qubits(rerouted.circuit))
 
 
 def test_identical_shapes_get_identical_qubits(heron):

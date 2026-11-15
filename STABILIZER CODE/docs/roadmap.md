@@ -9,7 +9,7 @@
 | 4 | Circuit family | done |
 | 4b | Fault-injection test | done |
 | 5 | Noisy simulation | done (fake_kingston snapshot; live ibm_marrakesh calibration) |
-| 6 | IBM hardware | scaffold: dry run + local rehearsal |
+| 6 | IBM hardware | first full run recorded (qubit 55 problem); re-run in preparation |
 | 7 | Write-up | todo |
 
 Decided: on hardware the main encoded |00⟩ uses `encode_00_fork` (SWAP-free on heavy-hex);
@@ -30,6 +30,12 @@ the 19 circuits, in one job. Basis:
   finite-shot floor dominates. 75,000 shots lower it from 0.0029 to 0.0015 (50/50) and from 0.0050 to
   0.0026 (uniform 4-outcome); all comparisons keep equal shots.
 - The pilot's error rates were not inspected: the analysis ran on the pilot file only to check that it parses.
+Decided (step 6 re-run): readout pre-check before every hardware run (`stab422/readout_check.py`).
+- Every device qubit the compiled plan uses is prepared in |1> and read, 4,000 shots, one job per round.
+- A qubit whose measured 1->0 error is above 2% is excluded and the plan is placed again; qubits that
+  the new placement brings in are checked in the next round. At most 3 rounds; otherwise no run.
+- `--confirm` runs it automatically just before submitting; `--precheck` runs it alone.
+- Device qubit 55 of `ibm_marrakesh` is always excluded (`--exclude 55`), see the step 6 log.
 
 ---
 
@@ -105,9 +111,26 @@ Scaffold: `scripts/step6_hardware.py` (dry run by default, `--confirm`, `--fetch
   result file, size the full run to the budget (Open Plan: 10 minutes per rolling 28 days), then the full run.
 - All comparisons in one job (encoded and bare together); order randomised; error suppression off;
   calibration snapshot saved.
+- Readout pre-check before the run, and `--exclude` for known-bad qubits (see "Decided (step 6 re-run)").
 
 Done when
 - A result file with `job_id` and `quantum_seconds` exists, and the step 5 analysis runs on it.
+
+Log (2026-11-15, `ibm_marrakesh`)
+- Full run, job `dbsqtchvvpic738m7g70`, 19 x 75,000 shots, 378 QPU seconds. Raw results:
+  `data/step6_ibm_marrakesh_result_20261115T131503Z.json`; the same counts with `quantum_seconds` are in
+  `data/step6_ibm_marrakesh_result_20261115T135051Z.json` (re-fetched: the first file recorded 0 because
+  IBM had not yet finalised the charge; results are now saved only after `job.usage()` is non-zero).
+- Qubit 55 problem: device qubit 55 read |1> as 0 in 7.9% of shots (`bare00_x2`, 5,908 / 75,000) and
+  7.7% (`bare00_x1_x2`), while the calibration used for placement (2026-11-14 02:22 +09:00) reported
+  P(0|1) = 0.0020. Device qubit 14 in the same circuits: 0.8%. This raises P_u of every bare circuit that
+  puts qubit 55 in |1> (`bare0p`, `barebell`, `bare00_h`, `bare00_x2`, `bare00_x1_x2`, `barebell_s_h`),
+  against the paper's requirement that the unencoded reference run on the best qubits. Encoded circuits
+  also used qubit 55, but there such misreads give odd parity and the shot is rejected (lower acceptance).
+  The run's data stay as recorded; how to use them is not decided.
+- Readout pre-check with `--exclude 55` (`data/step6_ibm_marrakesh_readout_check_20261115T1358*.json`,
+  9 QPU seconds): round 1, 12 qubits, q137 5.83% (next highest 1.43%); round 2, 5 new qubits, q39 2.35%;
+  round 3, 3 new qubits, q7 2.95% and q17 2.27%. Still above 2% after 3 rounds, so the script refused.
 
 ## Step 7 — write-up
 - README results table per circuit: P_u, P_e, acceptance, CIs, backend, date, job id.

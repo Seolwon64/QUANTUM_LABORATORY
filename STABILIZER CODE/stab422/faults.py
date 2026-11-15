@@ -19,7 +19,7 @@ from qiskit.quantum_info import Operator, Pauli, Statevector
 
 from stab422.decode import flip_clbit
 from stab422.family import FAMILY_BY_ID, logical
-from stab422.hardware import Compiled
+from stab422.hardware import Compiled, active_qubits
 from stab422.metrics import ideal_distribution, post_select, tvd
 
 TOL = 1e-9
@@ -116,9 +116,7 @@ def restrict_to_active(tqc: QuantumCircuit) -> tuple[QuantumCircuit, list[int], 
     into clbit i, physical[q] the device qubit behind qubit q. Barriers are dropped.
     """
     skip = {"barrier", "delay"}
-    physical = sorted(
-        {tqc.find_bit(q).index for inst in tqc.data if inst.operation.name not in skip for q in inst.qubits}
-    )
+    physical = active_qubits(tqc)
     index = {p: i for i, p in enumerate(physical)}
     out = QuantumCircuit(len(physical), name=tqc.name, metadata=dict(tqc.metadata or {}))
     reads: dict[int, int] = {}

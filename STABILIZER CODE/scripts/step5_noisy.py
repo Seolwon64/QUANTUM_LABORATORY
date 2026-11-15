@@ -13,7 +13,7 @@ anything is computed; scripts.step5_analysis computes the error rates from that 
 import argparse
 import sys
 
-from scripts.step6_hardware import compile_and_check, placement_record, print_placement
+from scripts.step6_hardware import compile_and_check, placement_record, print_placement, qubit_list
 from stab422.hardware import PLAN_SEED, calibration_snapshot, load_backend
 from stab422.run import NO_ERROR_SUPPRESSION, noisy_sampler, sample_counts, save_raw
 
@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--shots", type=int, default=MIN_SHOTS, help=f"per circuit, at least {MIN_SHOTS}")
     p.add_argument("--seed", type=int, default=PLAN_SEED, help="transpiler seed (same as step 6)")
     p.add_argument("--sim-seed", type=int, default=PLAN_SEED, help="simulator seed")
+    p.add_argument("--exclude", type=qubit_list, default=frozenset(), help="device qubits never to use, e.g. 55")
     p.add_argument("--dry-run", action="store_true", help="compile, check and print the placement only")
     args = p.parse_args(argv)
     if args.shots < MIN_SHOTS:
@@ -41,8 +42,9 @@ def main(argv: list[str] | None = None) -> int:
 
     backend = load_backend(args.backend)
     calibration_date = _calibration_date(backend)
-    plan, compiled, undetected, problems = compile_and_check(backend, args.seed)
+    plan, compiled, undetected, problems = compile_and_check(backend, args.seed, args.exclude)
     print(f"backend: {backend.name}  (noise model from its reported calibration, {calibration_date})")
+    print(f"excluded qubits: {sorted(args.exclude) or 'none'}")
     print_placement(compiled, undetected)
     print(f"shots: {args.shots} per circuit, {args.shots * len(compiled)} in total, one job (local)")
     for msg in problems:
@@ -66,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
         "seed": args.seed,
         "simulator_seed": args.sim_seed,
         "error_suppression": NO_ERROR_SUPPRESSION,
+        "excluded_qubits": sorted(args.exclude),
         "placement": placement_record(compiled, undetected),
         "calibration": {c.name: calibration_snapshot(backend, c) for c in compiled},
     }

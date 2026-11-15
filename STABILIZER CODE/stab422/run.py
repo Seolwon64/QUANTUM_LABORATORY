@@ -9,6 +9,7 @@ to overwrite an existing one.
 """
 
 import json
+import time
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -25,6 +26,23 @@ def sample_counts(circuits: list[QuantumCircuit], sampler, shots: int) -> list[d
     """One job, one PUB per circuit. Reads the classical register named 'c'."""
     result = sampler.run(circuits, shots=shots).result()
     return [pub.data.c.get_counts() for pub in result]
+
+
+def charged_seconds(job, timeout: float = 600, interval: float = 10) -> int | None:
+    """QPU seconds charged for a finished IBM job.
+
+    IBM finalises the charge some time after the results arrive, and `job.usage()` reads 0
+    until then (the first ibm_marrakesh full run recorded 0 instead of 378). Poll until it
+    is non-zero; None if it is still 0 after `timeout` seconds.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        seconds = job.usage()
+        if seconds:
+            return seconds
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(interval)
 
 
 def without_error_suppression(sampler):

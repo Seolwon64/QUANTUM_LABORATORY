@@ -1,0 +1,42 @@
+{
+  "saved_at_utc": "2026-11-15T13:58:18+00:00",
+  "versions": {
+    "qiskit": "2.5.2",
+    "qiskit-aer": "0.18.2",
+    "qiskit-ibm-runtime": "0.52.1"
+  },
+  "step": "6 readout pre-check",
+  "backend": "ibm_marrakesh",
+  "simulated": false,
+  "job_id": "dbsrkqfq0h0s73bk1rcg",
+  "shots": 4000,
+  "qubits": [
+    33,
+    39,
+    52,
+    53,
+    54
+  ],
+  "threshold": 0.02,
+  "quantum_seconds": 3,
+  "results": [
+    {
+      "name": "readout_check",
+      "num_qubits": 156,
+      "metadata": {},
+      "counts": {
+        "11111": 3734,
+        "11011": 48,
+        "11101": 90,
+        "11110": 58,
+        "01111": 24,
+        "10111": 40,
+        "11100": 1,
+        "11001": 2,
+        "11010": 1,
+        "01100": 1,
+        "00111": 1
+      }
+    }
+  ]
+}

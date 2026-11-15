@@ -58,6 +58,11 @@ def swap_logical(dist: dict[str, float]) -> dict[str, float]:
     return {k[::-1]: v for k, v in dist.items()}
 
 
+def clbit_value(bitstring: str, clbit: int) -> int:
+    """Value of classical bit `clbit` in a Qiskit-order bitstring (clbit 0 is the rightmost)."""
+    return int(bitstring[len(bitstring) - 1 - clbit])
+
+
 def flip_clbit(dist: dict[str, float], clbit: int) -> dict[str, float]:
     """The distribution after classical bit `clbit` is misread (a measurement bit flip)."""
     out: dict[str, float] = {}
