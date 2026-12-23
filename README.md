@@ -23,10 +23,10 @@ basic quantum gates to implementing variational algorithms.
 
 ## Theoretical Foundation 
 Parallel study of quantum mechanics theory:
-- Griffiths "Introduction to Quantum Mechanics" - Ongoing
+- Griffiths "Introduction to Quantum Mechanics" - Finished
 - Susskind "Theoretical Minimum" - Finished
 - The Feynman "Letures On Physics" - Finished
-- Gilbert Strang "Introduction to Linear Algebra" - Ongoing
+- Gilbert Strang "Introduction to Linear Algebra" - Finished
 
 **Concepts Mastered:**
 - Wave-particle duality / Wave Function
