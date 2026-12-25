@@ -216,9 +216,9 @@ outcome.
 
 | What | Where |
 |---|---|
-| Code used for run 2 | commit `76101d5` |
-| Code used for run 1 | commit `ee12058` |
-| Code used for the pilot | commit `3b8ac50` (the `quantum_seconds` fix came after it) |
+| Code used for run 2 | commit `f5126b1` |
+| Code used for run 1 | commit `4486170` |
+| Code used for the pilot | commit `822dc7f` (the `quantum_seconds` fix came after it) |
 | Raw records | `data/` (write-once, timestamped); run 2: `step6_ibm_marrakesh_result_20261115T143553Z.json` |
 | Any table above | `../.venv/Scripts/python.exe -m scripts.step5_analysis data/<file>.json` |
 
