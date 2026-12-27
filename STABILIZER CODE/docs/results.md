@@ -3,7 +3,7 @@
 Every table below is the unedited output of `scripts.step5_analysis` run on the raw record named in its
 header (from inside `STABILIZER CODE/`: `../.venv/Scripts/python.exe -m scripts.step5_analysis data/<file>.json`),
 except the fake_kingston table, which was produced the same way earlier. The summary and the
-interpretation are in the [README](../README.md).
+interpretation are in [details.md](details.md).
 
 Reading the table:
 - P_u and P_e are total variation distances to the ideal; acceptance is the fraction of shots kept.
@@ -75,7 +75,7 @@ Readout monitor (same job, analysed separately from the comparisons): 14 qubits,
 
 ## 2. Run 1 on ibm_marrakesh (excluded)
 
-Excluded from the criterion as a whole; see the README for the reason. Placements: `enc00_fork`
+Excluded from the criterion as a whole; see [details.md](details.md#run-1-excluded) for the reason. Placements: `enc00_fork`
 [39, 53, 52, 55, 54], `enc0p` [5, 6, 54, 55], `encbell` [5, 54, 55, 6], gate-free bare circuits [14, 55],
 `barebell` [54, 55], `enc00_paper` [150, 148, 146, 147, 149].
 
