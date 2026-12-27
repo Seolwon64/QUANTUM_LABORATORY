@@ -45,6 +45,4 @@ I ran that test on an IBM quantum computer with the [[4,2,2]] code.
 
 I am Seolwon Lee. I studied computer science, am moving into physics, and ran this experiment during military service in South Korea.
 
-I made the decisions, approved every hardware run and approved the conclusions. The design and analysis were worked out with Claude, and Claude Code wrote most of the code.
-
 Built with Python and Qiskit. Commands to run it are in [details](docs/details.md#run-windows-from-this-folder), and every decision is in the [roadmap](docs/roadmap.md).
